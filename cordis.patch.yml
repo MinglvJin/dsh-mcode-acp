@@ -1,0 +1,10 @@
+# 注册 MCode 原生子代理 Provider 与并列委派工具（对齐官方 subagent_claude_code / subagent_codex）
+- insert:
+    - id: subagent-mcode
+      name: '@ander_kim/dsh-mcode-acp'
+    - id: tool-subagent-mcode
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: mcode
+        toolName: subagent_mcode
+        maxDepth: provider-managed

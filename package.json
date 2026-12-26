@@ -1,0 +1,66 @@
+{
+  "name": "@ander_kim/dsh-mcode-acp",
+  "version": "0.1.0",
+  "author": "ander_kim <Minglv_Jin@163.com>",
+  "description": "通过 MCode ACP 协议将本机 MiniMax Code (MCode) 集成为 DeepSeek Harness 原生外部子代理；无人值守策略默认只读。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "lib/*.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node scripts/test-acp-client.mjs && node --import ./scripts/register-loader.mjs scripts/test-provider.mjs",
+    "test:live": "node scripts/test-live.mjs",
+    "test:permissions": "node scripts/test-permissions-live.mjs"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh-subagent",
+    "deepseek-harness",
+    "minimax-code",
+    "mcode",
+    "acp"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.3.0-rc.5 <0.4.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.1",
+    "@deepseek-ai/schemastery": "^3.18.0",
+    "@deepseek-ai/dsh-brand": ">=0.3.0-rc.5 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.5 <0.4.0",
+    "@deepseek-ai/dsh-subagent": ">=0.3.0-rc.5 <0.4.0",
+    "@deepseek-ai/dsh-subprocess": ">=0.3.0-rc.5 <0.4.0"
+  },
+  "homepage": "https://github.com/MinglvJin/dsh-mcode-acp#readme",
+  "bugs": {
+    "url": "https://github.com/MinglvJin/dsh-mcode-acp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinglvJin/dsh-mcode-acp.git"
+  }
+}

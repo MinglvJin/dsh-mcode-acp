@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCode subagent",
+    "description": "Delegate tasks to a standalone MiniMax Code session over MCode ACP. Unattended permission policy defaults to read-only and never asks for interactive approval."
+  }
+}

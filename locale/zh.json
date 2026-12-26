@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCode 子智能体",
+    "description": "通过 MCode ACP 协议将任务委派给本机 MiniMax Code 独立会话。无人值守权限策略默认只读，不提供交互审批。"
+  }
+}
