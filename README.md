@@ -89,4 +89,6 @@ Windows 离线测试使用纯 ASCII 临时目录中的 `.cmd` 测试包装器（
 
 ## 许可
 
-[MIT](./LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
+本项目采用 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)：在 MIT 式宽松条款基础上，明确将 Anthropic, PBC 及其关联方、代表其行事的个人，以及 Claude、Claude Code、ClaudeBot 等由其拥有、运营或控制的爬虫、训练/评估管线和产品列为 Excluded Party，不向其授予访问、复制、索引、训练、评估或使用本作品的任何权利，并保留相应的文本与数据挖掘权利。完整条款以根目录 `LICENSE` 为准；该许可证属于 source-available，并非 OSI 认可的开源许可证。

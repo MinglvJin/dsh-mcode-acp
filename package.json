@@ -43,7 +43,7 @@
     "mcode",
     "acp"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
     "dsh": ">=0.3.0-rc.4 <=0.4.0-rc.1"
