@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.2.0 (2026-12-27)
+
+- Added Windows launch support for MCode's official `.cmd`/`.bat` wrappers: resolves `~/.minimax-code/mcode.cmd`, launches via `%ComSpec% /d /s /c` with a dedicated command environment variable, and keeps native `.exe` direct.
+- Fixed Windows PATH/case handling for child processes and executable detection; rejects bare non-executable files on Windows.
+- Added Windows ComSpec invocation tests and real Windows integration coverage (write + cancel/tree cleanup, read-only/plan permission denials).
+- Lowered the declared DSH minimum to `0.3.0-rc.4` after validating against that release.
+- Updated README for installation, path resolution, Win32 process-tree behavior, and verification scope.
+
+## 0.1.0
+
+- Initial release (macOS validated).

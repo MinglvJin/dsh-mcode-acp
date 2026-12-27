@@ -35,9 +35,10 @@ export async function load(url, context, nextLoad) {
     `;
   } else if (spec === '@deepseek-ai/dsh-subagent') {
     source = `
+      import { isAbsolute } from 'node:path';
       export const NO_START_CAPABILITIES = Object.freeze({ agentOptions: false, agentPreset: false, outputSchema: false, depthLimit: false });
       export function assertUsableCwd(prefix, label, cwd) {
-        if (typeof cwd !== 'string' || !cwd.startsWith('/')) throw new Error(prefix + ': invalid cwd ' + cwd);
+        if (typeof cwd !== 'string' || !isAbsolute(cwd)) throw new Error(prefix + ': invalid cwd ' + cwd);
         return cwd;
       }
       export function subprocessRunHandle(parts) {

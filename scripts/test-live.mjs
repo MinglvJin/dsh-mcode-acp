@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { join, delimiter } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { register } from 'node:module';
 
@@ -9,20 +9,27 @@ register(new URL('./test-loader.mjs', import.meta.url));
 const { startMcodeRun } = await import('../lib/run.js');
 const { resolveMcodeBinary } = await import('../lib/paths.js');
 
+const IS_WIN = process.platform === 'win32';
 const binary = resolveMcodeBinary('');
 assert.ok(binary, '未找到 mcode 可执行文件');
 const cwd = mkdtempSync(join(tmpdir(), 'dsh-mcode-live-'));
 console.log('真机 mcode 路径:', binary, '测试工作目录:', cwd);
+let lastChildPid = null;
 
-// 与 DSH ctx.subprocess.spawn 等价的本地 SubprocessHandle 实现
+// 与 DSH 本地 spawn 语义等价的测试句柄：undefined tombstone 删除变量，Windows 使用 taskkill /T 回收整树。
 function localSpawn(spec) {
   const [program, ...args] = spec.argv;
+  const childEnv = {};
+  for (const [key, value] of Object.entries({ ...process.env, ...spec.env })) {
+    if (value !== undefined) childEnv[key] = value;
+  }
   const child = spawn(program, args, {
     cwd: spec.cwd,
-    env: { ...process.env, ...spec.env },
+    env: childEnv,
     stdio: ['pipe', 'pipe', 'pipe'],
-    detached: process.platform !== 'win32',
+    windowsHide: IS_WIN,
   });
+  lastChildPid = child.pid ?? null;
   const done = new Promise((resolve, reject) => {
     child.once('error', reject);
     child.once('exit', (exitCode, signal) => resolve({ exitCode, signal }));
@@ -46,9 +53,9 @@ function localSpawn(spec) {
     terminate() {
       if (child.exitCode !== null || child.signalCode !== null) return;
       try {
-        if (process.platform !== 'win32') process.kill(-child.pid, 'SIGTERM');
+        if (IS_WIN && child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
         else child.kill('SIGTERM');
-      } catch { child.kill('SIGTERM'); }
+      } catch {}
     },
   };
 }
@@ -61,7 +68,7 @@ const makeSpec = (overrides = {}) => ({
   model: '',
   reasoningEffort: 'auto',
   permissionMode: 'bypass_permissions',
-  env: { PATH: homedir() + '/.minimax-code/bin:' + process.env.PATH },
+  env: { PATH: join(homedir(), '.minimax-code') + delimiter + (process.env.PATH ?? process.env.Path ?? '') },
   initializeTimeoutMs: 30000,
   turnTimeoutMs: 120000,
   disposeEofGraceMs: 6000,
@@ -72,8 +79,7 @@ const makeSpec = (overrides = {}) => ({
 });
 
 try {
-  // 用例 1：真实工具调用（写文件）+ 返回正文
-  console.log('\n[Live 1/2] 委派 MCode 写文件并回复暗号...');
+  console.log('\n[Live 1/2] 委派 MCode 写文件并回复暗号（真实 Windows .cmd 包装器）...');
   const run1 = await startMcodeRun(
     { prompt: [{ type: 'text', text: '请调用 write 工具在当前目录创建 result.txt，内容只写 SECRET_TOKEN_7788。创建完成后回复：MCode子代理已完成' }], signal: new AbortController().signal },
     makeSpec(),
@@ -86,19 +92,22 @@ try {
   await run1.dispose();
   console.log('[Live 1/2] 通过，子进程已回收。');
 
-  // 用例 2：取消信号中止运行并整树回收
-  console.log('\n[Live 2/2] 验证运行中取消（interrupt 语义）与进程回收...');
+  console.log('\n[Live 2/2] 验证运行中取消（interrupt 语义）与 Windows 进程树回收...');
   const ctrl = new AbortController();
   const run2 = await startMcodeRun(
-    { prompt: [{ type: 'text', text: '请用 bash 执行 sleep 60，期间不要提前结束。' }], signal: ctrl.signal },
+    { prompt: [{ type: 'text', text: '请用可用的命令执行工具运行一个持续至少 60 秒的命令（Windows 上例如 powershell -NoProfile -Command Start-Sleep -Seconds 60），期间不要提前结束，也不要写文件。' }], signal: ctrl.signal },
     makeSpec({ permissionMode: 'bypass_permissions' }),
   );
-  const pidCheck = spawn('pgrep', ['-P', '1'], { stdio: 'ignore' }); // 轻量空操作
   setTimeout(() => ctrl.abort(), 4000);
   const res2 = await run2.result;
   assert.equal(res2.stopReason, 'aborted');
   await run2.dispose();
-  console.log('  取消后 stopReason = aborted，dispose 完成，子进程已退出。');
+  if (lastChildPid) {
+    let alive = true;
+    try { process.kill(lastChildPid, 0); } catch { alive = false; }
+    assert.equal(alive, false, `Windows 进程树 ${lastChildPid} 必须在 dispose 后退出`);
+  }
+  console.log('  取消后 stopReason = aborted，dispose 完成，Windows 进程树已退出。');
 } finally {
   try { rmSync(cwd, { recursive: true, force: true }); } catch {}
 }

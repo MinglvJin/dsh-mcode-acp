@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, existsSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, delimiter } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { register } from 'node:module';
 
@@ -9,14 +9,16 @@ register(new URL('./test-loader.mjs', import.meta.url));
 const { startMcodeRun } = await import('../lib/run.js');
 const { resolveMcodeBinary } = await import('../lib/paths.js');
 
+const IS_WIN = process.platform === 'win32';
 const binary = resolveMcodeBinary('');
-function localSpawn(spec) {
+assert.ok(binary, '未找到 mcode 可执行文件');
+function localSpawn(spec, env) {
   const [program, ...args] = spec.argv;
   const child = spawn(program, args, {
     cwd: spec.cwd,
-    env: { ...process.env, ...spec.env, PATH: homedir() + '/.minimax-code/bin:' + process.env.PATH },
+    env,
     stdio: ['pipe', 'pipe', 'pipe'],
-    detached: process.platform !== 'win32',
+    windowsHide: IS_WIN,
   });
   const done = new Promise((resolve, reject) => {
     child.once('error', reject);
@@ -36,12 +38,14 @@ function localSpawn(spec) {
     },
     terminate() {
       if (child.exitCode !== null || child.signalCode !== null) return;
-      try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); }
+      if (IS_WIN && child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+      else child.kill('SIGTERM');
     },
   };
 }
 
 const cwd = mkdtempSync(join(tmpdir(), 'dsh-mcode-perm-'));
+const childPath = join(homedir(), '.minimax-code') + delimiter + (process.env.PATH ?? process.env.Path ?? '');
 try {
   for (const policy of ['plan', 'read_only']) {
     const file = join(cwd, policy + '-should-not-exist.txt');
@@ -51,9 +55,13 @@ try {
       {
         command: binary, args: [], acpArgs: ['--no-ptc'], cwd,
         model: '', reasoningEffort: 'auto', permissionMode: policy,
-        env: {}, initializeTimeoutMs: 30000, turnTimeoutMs: 90000,
+        env: { PATH: childPath }, initializeTimeoutMs: 30000, turnTimeoutMs: 90000,
         disposeEofGraceMs: 6000, disposeGraceMs: 3000,
-        spawn: localSpawn,
+        spawn: (spec) => {
+          const env = {};
+          for (const [key, value] of Object.entries({ ...process.env, ...spec.env })) if (value !== undefined) env[key] = value;
+          return localSpawn(spec, env);
+        },
         onError: (err) => console.log('  [warn]', err.message.slice(0, 160)),
       },
     );
