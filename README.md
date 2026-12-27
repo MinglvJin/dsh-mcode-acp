@@ -15,7 +15,7 @@
 
 ## 环境要求
 
-- DeepSeek Harness `>=0.3.0-rc.4 <0.4.0`（已在 `0.3.0-rc.4` 验证）。
+- DeepSeek Harness `>=0.3.0-rc.4 <=0.4.0-rc.1`（本机运行验证 `0.3.0-rc.4`；0.4.0-rc.1 经兼容性分析确认）。
 - Node.js `^22.19.0 || >=24.0.0`。
 - 已安装并登录 MCode CLI，且支持 `mcode acp`（Windows 0.2.0 已用 MCode 0.9.2 实测）。
 - Windows 10/11、macOS 或 Linux。Windows 版通过 `%ComSpec% /d /s /c` 启动 `.cmd`/`.bat` 包装器；`.exe` 直接由 DSH 启动。

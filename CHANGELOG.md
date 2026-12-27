@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-27)
+
+- Raised the declared DSH compatibility ceiling to `0.4.0-rc.1`: engines and DSH peer ranges are now `>=0.3.0-rc.4 <=0.4.0-rc.1` (0.4.0-rc.1 verified by follow-up compatibility analysis; local runtime validation remains on 0.3.0-rc.4).
+
 ## 0.2.0 (2026-12-27)
 
 - Added Windows launch support for MCode's official `.cmd`/`.bat` wrappers: resolves `~/.minimax-code/mcode.cmd`, launches via `%ComSpec% /d /s /c` with a dedicated command environment variable, and keeps native `.exe` direct.

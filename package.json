@@ -1,6 +1,6 @@
 {
   "name": "@ander_kim/dsh-mcode-acp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "ander_kim <Minglv_Jin@163.com>",
   "description": "通过 MCode ACP 协议将本机 MiniMax Code (MCode) 集成为 DeepSeek Harness 原生外部子代理；无人值守策略默认只读，支持 Windows 的 .cmd/.exe 启动。",
   "type": "module",
@@ -46,15 +46,15 @@
   "license": "MIT",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.3.0-rc.4 <0.4.0"
+    "dsh": ">=0.3.0-rc.4 <=0.4.0-rc.1"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.2.1",
     "@deepseek-ai/schemastery": "^3.18.0",
-    "@deepseek-ai/dsh-brand": ">=0.3.0-rc.4 <0.4.0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.4 <0.4.0",
-    "@deepseek-ai/dsh-subagent": ">=0.3.0-rc.4 <0.4.0",
-    "@deepseek-ai/dsh-subprocess": ">=0.3.0-rc.4 <0.4.0"
+    "@deepseek-ai/dsh-brand": ">=0.3.0-rc.4 <=0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.4 <=0.4.0-rc.1",
+    "@deepseek-ai/dsh-subagent": ">=0.3.0-rc.4 <=0.4.0-rc.1",
+    "@deepseek-ai/dsh-subprocess": ">=0.3.0-rc.4 <=0.4.0-rc.1"
   },
   "homepage": "https://github.com/MinglvJin/dsh-mcode-acp#readme",
   "bugs": {
